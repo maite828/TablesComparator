@@ -29,13 +29,15 @@ JAR_PATH="target/scala-2.12/compare-assembly.jar"
 [[ -f "$JAR_PATH" ]] || { echo "🛑 No existe $JAR_PATH"; exit 1; }
 
 # -------- Ensure local Spark distribution --------
-if [[ ! -d "$SPARK_DIR/jars" ]]; then
+if [[ ! -f "$SPARK_DIR/bin/spark-submit" ]]; then
   echo "⬇️  Descargando Spark ${SPARK_VERSION}…"
   mkdir -p "$PWD/.spark"
+  # Remove incomplete installation if it exists
+  [[ -d "$SPARK_DIR" ]] && rm -rf "$SPARK_DIR"
   curl -fL "$SPARK_TGZ_URL" | tar -xz -C "$PWD/.spark"
 fi
-if [[ ! -d "$SPARK_DIR/jars" ]]; then
-  echo "🛑 Spark mal descomprimido (no hay ${SPARK_DIR}/jars)."
+if [[ ! -f "$SPARK_DIR/bin/spark-submit" ]]; then
+  echo "🛑 Spark mal descomprimido (no existe ${SPARK_DIR}/bin/spark-submit)."
   exit 1
 fi
 
